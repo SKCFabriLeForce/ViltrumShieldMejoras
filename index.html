@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Defensor Anti-Bullying</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: white;
+    text-align: center;
+}
+
+.intro {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.intro button {
+    margin-top: 20px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: none;
+    background: #38bdf8;
+}
+
+.app { display: none; }
+
+.heroes {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 15px;
+}
+
+.hero {
+    background: #1e293b;
+    padding: 10px;
+    border-radius: 10px;
+    width: 150px;
+    cursor: pointer;
+}
+
+.selected {
+    border: 2px solid #38bdf8;
+}
+
+.plan button {
+    margin: 5px;
+    padding: 8px;
+    border-radius: 10px;
+    border: none;
+}
+
+.free { background: #38bdf8; }
+.premium { background: gold; color: black; }
+
+.chat {
+    width: 90%;
+    max-width: 400px;
+    margin: auto;
+    background: #1e293b;
+    border-radius: 15px;
+    padding: 15px;
+}
+
+.messages {
+    height: 250px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    text-align: left;
+}
+
+.user { text-align: right; margin: 5px; }
+.bot { text-align: left; margin: 5px; color: #38bdf8; }
+
+input {
+    width: 70%;
+    padding: 8px;
+    border-radius: 10px;
+    border: none;
+}
+
+.send {
+    padding: 8px;
+    border-radius: 10px;
+    border: none;
+    background: #38bdf8;
+}
+</style>
+</head>
+
+<body>
+
+<div class="intro" id="intro">
+    <h1>Defensor Anti-Bullying</h1>
+    <p>
+        Esta herramienta te orienta frente al bullying.<br>
+        Puedes elegir un héroe que te represente y recibir ayuda.
+    </p>
+    <button onclick="start()">Empezar</button>
+</div>
+
+<div class="app" id="app">
+
+    <h2>Elige un héroe</h2>
+
+    <div class="heroes">
+        <div class="hero selected" onclick="setHero('fuerza', this)">
+            Fuerza Azul<br><small>Directo y protector</small>
+        </div>
+
+        <div class="hero" onclick="setHero('mente', this)">
+            Mente Sabia<br><small>Reflexivo y analítico</small>
+        </div>
+
+        <div class="hero" onclick="setHero('veloz', this)">
+            Rayo Veloz<br><small>Rápido y práctico</small>
+        </div>
+    </div>
+
+    <h2>Modo</h2>
+    <div class="plan">
+        <button class="free" onclick="setMode('free')">Gratis</button>
+        <button class="premium" onclick="setMode('premium')">Premium</button>
+    </div>
+
+    <div class="chat">
+        <div class="messages" id="messages"></div>
+
+        <input id="input" placeholder="Describe tu situación...">
+        <button class="send" onclick="send()">Enviar</button>
+    </div>
+
+</div>
+
+<script>
+let mode = "free";
+let hero = "fuerza";
+
+function start() {
+    document.getElementById("intro").style.display = "none";
+    document.getElementById("app").style.display = "block";
+}
+
+function setMode(m) {
+    mode = m;
+    addMessage("Modo: " + m, "bot");
+}
+
+function setHero(h, element) {
+    hero = h;
+    document.querySelectorAll(".hero").forEach(e => e.classList.remove("selected"));
+    element.classList.add("selected");
+    addMessage("Héroe seleccionado: " + element.innerText, "bot");
+}
+
+function send() {
+    let input = document.getElementById("input");
+    let text = input.value.trim();
+    if (!text) return;
+
+    addMessage(text, "user");
+
+    let respuestas = getResponse(text.toLowerCase());
+
+    respuestas.forEach((msg, i) => {
+        setTimeout(() => addMessage(msg, "bot"), 600 * (i + 1));
+    });
+
+    input.value = "";
+}
+
+function addMessage(text, type) {
+    let messages = document.getElementById("messages");
+    let div = document.createElement("div");
+    div.className = type;
+    div.innerText = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+function random(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function getResponse(text) {
+
+    let mensajes = [];
+
+    let intros = [
+        "Estoy aquí para ayudarte.",
+        "Puedes contarme lo que te pasa.",
+        "No estás solo en esto."
+    ];
+
+    let empatia = [
+        "Lo que estás viviendo puede ser difícil.",
+        "Entiendo que esto puede afectarte.",
+        "Es completamente válido sentirse así."
+    ];
+
+    let preguntas = [
+        "¿Qué fue lo que pasó exactamente?",
+        "¿Dónde ocurre esto?",
+        "¿Quiénes están involucrados?"
+    ];
+
+    let accionesFree = [
+        "- Mantén la calma\n- No respondas con violencia\n- Busca apoyo\n- No te quedes solo",
+        "- Evita conflictos directos\n- Rodéate de personas seguras\n- Habla con alguien\n- Pide ayuda",
+        "- Ignora provocaciones\n- Busca un adulto\n- Aléjate si es necesario\n- Protege tu bienestar"
+    ];
+
+    let accionesPremium = [
+        "1. Identifica la situación\n2. Mantén la calma\n3. No respondas agresivamente\n4. Busca ayuda\n5. Habla con un adulto",
+        "1. Analiza lo que ocurre\n2. Evita confrontaciones\n3. Rodéate de apoyo\n4. Informa a alguien\n5. Prioriza tu seguridad",
+        "1. Reconoce el problema\n2. No lo enfrentes solo\n3. Busca ayuda\n4. Toma distancia\n5. Actúa con seguridad"
+    ];
+
+    let cierre = [
+        "Si quieres, cuéntame más y te ayudo paso a paso.",
+        "Estoy aquí para seguir apoyándote.",
+        "Podemos ver juntos qué hacer."
+    ];
+
+    // MENSAJES EN ORDEN (chat real)
+    mensajes.push(random(intros));
+    mensajes.push(random(empatia));
+    mensajes.push(random(preguntas));
+
+    if (mode === "free") {
+        mensajes.push("Puedes intentar esto:\n" + random(accionesFree));
+    } else {
+        mensajes.push("Te recomiendo seguir estos pasos:\n\n" + random(accionesPremium));
+    }
+
+    mensajes.push(random([
+        "No tienes que enfrentar esto solo.",
+        "Pedir ayuda es importante.",
+        "Hablar con alguien puede ayudarte mucho."
+    ]));
+
+    mensajes.push(random(cierre));
+
+    // HÉROE AL INICIO
+    let estilos = {
+        fuerza: ["Mantente firme.", "Eres fuerte."],
+        mente: ["Analicemos esto con calma.", "Pensemos bien."],
+        veloz: ["Actúa con cuidado.", "Prioriza tu seguridad."]
+    };
+
+    mensajes.unshift(random(estilos[hero]));
+
+    return mensajes;
+}
+</script>
+
+</body>
+</html>
